@@ -43,7 +43,7 @@
         volumes:
           - caddy_data:/data
 
-    - name: Wait for container to be running
+    - name: Wait for container run
       community.docker.docker_container_info:
         name: website
       register: info
