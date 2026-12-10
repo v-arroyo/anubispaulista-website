@@ -51,9 +51,8 @@
       retries: 6
       delay: 5
 
-    - name: Shown contaner status if it fails
+    - name: Shown container status if it fails
       debug:
         msg: "Container not running. Status: {{ info.container.State.Status }}"
       when: not (info.container.State.Running | default(false))
       failed_when: not (info.container.State.Running | default(false))
-
