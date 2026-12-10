@@ -30,32 +30,22 @@ jobs:
         with:
           push: true
           tags: ghcr.io/${{ github.repository }}:latest
-  
+   
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/ansible/community-ansible-dev-tools:latest  # or another image you trust
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install ansible
-        run: |
-          pip install ansible-core
-          ansible-galaxy collection install community.docker
-
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Configure SSH
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H 57.129.98.6 >> ~/.ssh/known_hosts
-
-      - name: Run ansible playbook
+          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
+      - name: Run Ansible playbook
         run: |
-         ansible-playbook -i inventory.ini deploy-site.yml \
-          --private-key ~/.ssh/id_ed25519
+          ansible-playbook -i inventory.ini deploy-site.yml \
+            --private-key ~/.ssh/id_ed25519
