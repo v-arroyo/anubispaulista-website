@@ -43,8 +43,7 @@ jobs:
       - name: Configure SSH
         run: |
           mkdir -p /tmp/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > /tmp/.ssh/id_ed25519
-          chmod 600 /tmp/.ssh/id_ed25519
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > /tmp/.ssh/deploy_key
           ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} > /tmp/.ssh/known_hosts
 
       - name: Install community.docker collection
