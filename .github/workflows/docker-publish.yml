@@ -42,9 +42,10 @@ jobs:
 
       - name: Configure SSH
         run: |
-          mkdir -p /github/home/.ssh
-          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > /github/home/.ssh/id_ed25519
-          chmod 600 /github/home/.ssh/id_ed25519
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
 
       - name: Install community.docker collection
         run: ansible-galaxy collection install community.docker
@@ -53,4 +54,4 @@ jobs:
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
         run: |
-          ansible-playbook -i inventory.ini deploy-site.yml
+          ansible-playbook -i inventory.ini deploy-site.yml --private-key "$HOME/.ssh/id_ed25519"
