@@ -2,29 +2,10 @@
   hosts: webserver
   become: true
   tasks:
-  #  - name: Install required packages
-  #    apt:
-  #      name:
-  #        - apt-transport-https
-  #        - ca-certificates
-  #        - curl
-  #      state: present
-  #      update_cache: true
-
-  #  - name: Add Docker GPG key
-  #    apt_key:
-  #      url: https://download.docker.com/linux/ubuntu/gpg
-  #      state: present
-
-  #  - name: Add Docker repository
-  #    apt_repository:
-  #      repo: "deb https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
-  #      state: present
-
     - name: Install Docker
       apt:
         name: docker.io
-        state: latest
+        state: present
         update_cache: true
 
     - name: Ensure Docker is running
@@ -33,18 +14,26 @@
         state: started
         enabled: true
 
-#    - name: Log in GHCR
-#      community.docker.docker_login:
-#        registry_url: ghcr.io
-#        username: v-arroyo
-#        password: "{{ ghcr_token }}"
-#      no_log: true
+    - name: Create caddy_data volume
+      community.docker.docker_volume:
+        name: caddy_data
+        state: present
+
+    - name: Pull website image with retry
+      community.docker.docker_image:
+        name: ghcr.io/v-arroyo/anubispaulista-website:latest
+        source: pull
+        force_source: true
+      register: pull_result
+      until: pull_result is succeeded
+      retries: 3
+      delay: 10
 
     - name: Start site container
       community.docker.docker_container:
         name: website
-        image: ghcr.io/v-arroyo/website:latest
-        pull: true
+        image: ghcr.io/v-arroyo/anubispaulista-website:latest
+        pull: false
         recreate: true
         state: started
         restart_policy: unless-stopped
@@ -53,3 +42,18 @@
           - "443:443"
         volumes:
           - caddy_data:/data
+
+    - name: Wait for container to be running
+      community.docker.docker_container_info:
+        name: website
+      register: info
+      until: info.container.State.Running | default(false)
+      retries: 6
+      delay: 5
+
+    - name: Shown contaner status if it fails
+      debug:
+        msg: "Container not running. Status: {{ info.container.State.Status }}"
+      when: not (info.container.State.Running | default(false))
+      failed_when: not (info.container.State.Running | default(false))
+
