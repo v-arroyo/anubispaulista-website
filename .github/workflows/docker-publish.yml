@@ -43,8 +43,8 @@ jobs:
       - name: Configure SSH
         run: |
           mkdir -p /github/home/.ssh
-          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > /github/home/.ssh/deploy_key
-          chmod 600 /github/home/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > /github/home/.ssh/id_ed25519
+          chmod 600 /github/home/.ssh/id_ed25519
 
       - name: Install community.docker collection
         run: ansible-galaxy collection install community.docker
