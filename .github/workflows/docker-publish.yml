@@ -54,4 +54,4 @@ jobs:
           ANSIBLE_HOST_KEY_CHECKING: "False"
         run: |
           ansible-playbook -i inventory.ini deploy-site.yml \
-            --private-key /tmp/.ssh/id_ed25519
+            --private-key /tmp/.ssh/deploy_key
