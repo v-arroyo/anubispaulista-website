@@ -45,7 +45,6 @@ jobs:
           mkdir -p /github/home/.ssh
           printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > /github/home/.ssh/deploy_key
           chmod 600 /github/home/.ssh/deploy_key
-          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} > /tmp/.ssh/known_hosts
 
       - name: Install community.docker collection
         run: ansible-galaxy collection install community.docker
