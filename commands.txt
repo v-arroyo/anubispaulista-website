@@ -1,2 +1,2 @@
-# deploy ansible playbook
+# deploy ansible playbook with variables from inventory
 ansible-playbook -i inventory.ini deploy-site.yml
