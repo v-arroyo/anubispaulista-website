@@ -53,5 +53,5 @@ jobs:
       - name: Run Ansible playbook
         run: |
           ansible-playbook -i inventory.ini deploy-site.yml \
+            --private-key /tmp/.ssh/id_ed25519 \
             -e "ansible_ssh_common_args='-o UserKnownHostsFile=/tmp/.ssh/known_hosts'"
-            --private-key ~/.ssh/id_ed25519
