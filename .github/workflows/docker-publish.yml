@@ -58,4 +58,4 @@ jobs:
       - name: Run ansible playbook
         run: |
          ansible-playbook -i inventory.ini deploy-site.yml \
-      --private-key ~/.ssh/id_ed25519
+          --private-key ~/.ssh/id_ed25519
