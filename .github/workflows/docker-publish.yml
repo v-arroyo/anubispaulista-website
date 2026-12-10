@@ -42,8 +42,9 @@ jobs:
 
       - name: Configure SSH
         run: |
-          mkdir -p /tmp/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > /tmp/.ssh/deploy_key
+          mkdir -p /github/home/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > /github/home/.ssh/deploy_key
+          chmod 600 /github/home/.ssh/deploy_key
           ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} > /tmp/.ssh/known_hosts
 
       - name: Install community.docker collection
@@ -53,5 +54,4 @@ jobs:
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
         run: |
-          ansible-playbook -i inventory.ini deploy-site.yml \
-            --private-key /tmp/.ssh/deploy_key
+          ansible-playbook -i inventory.ini deploy-site.yml
